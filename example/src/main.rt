@@ -1,0 +1,54 @@
+// Copyright 2026 The crc-rattle Authors
+// SPDX-License-Identifier: GPL-3.0-only
+
+//! Computes some checksums, and proves something about a function that does.
+
+#![targets("x86_64-linux")]
+
+use crc::{Algorithm, Crc, NoTable, Table, CRC_16_IBM_SDLC, CRC_32_ISCSI};
+
+ghost { from Rattle.crc.specs use crc as crc_of, numbers };
+
+/// A `Crc` in a constant. Those with tables are made when the program runs.
+const X25: Crc<u16, NoTable> = Crc::<u16, NoTable>::new(&CRC_16_IBM_SDLC);
+
+/// The checksum of a frame whose two parts lie in different places. The contract says that it is that of both parts
+/// joined, whatever algorithm `crc` has.
+#[total]
+pub fn of_frame(crc: &Crc<u16>, header: &[u8], body: &[u8]) -> u16
+    ensures { result ≡ crc_of (numbers (λ word. word) crc.now.algorithm.now) (header.now ++ body.now) }
+{
+    let mut digest = crc.digest();
+    digest.update(header);
+    digest.update(body);
+    digest.finalize()
+}
+
+#[unconfined]
+fn main() {
+    let castagnoli = Crc::<u32>::new(&CRC_32_ISCSI);
+    assert!(castagnoli.checksum(b"123456789") == 0xe3069283);
+
+    let mut digest = castagnoli.digest();
+    digest.update(b"1234");
+    digest.update(b"56789");
+    assert!(digest.finalize() == 0xe3069283);
+
+    // An algorithm that isn't in the catalog, and 16 bytes at a time
+    static CUSTOM: Algorithm<u16> = Algorithm {
+        width: 16,
+        poly: 0x8005,
+        init: 0xffff,
+        refin: false,
+        refout: false,
+        xorout: 0x0000,
+        check: 0xaee7,
+        residue: 0x0000,
+    };
+    let custom = Crc::<u16, Table<16>>::new(&CUSTOM);
+    assert!(custom.checksum(b"123456789") == CUSTOM.check);
+
+    assert!(X25.checksum(b"123456789") == 0x906e);
+    let x25 = Crc::<u16>::new(&CRC_16_IBM_SDLC);
+    println!("{:#06x}", of_frame(&x25, b"1234", b"56789"));
+}

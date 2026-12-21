@@ -1,0 +1,15 @@
+{
+  "name": "crc-rattle",
+  "owner": {
+    "name": "jiayaoqijia",
+    "url": "https://github.com/jiayaoqijia"
+  },
+  "description": "Use crc-rattle, proved cyclic redundancy checks for Rattle: any algorithm of up to 128 bits, the 113 of the catalog, with or without tables.",
+  "plugins": [
+    {
+      "name": "crc-rattle",
+      "source": "./",
+      "description": "Use crc-rattle, proved cyclic redundancy checks for Rattle: any algorithm of up to 128 bits, the 113 of the catalog, with or without tables."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "crc-rattle",
+  "version": "0.1.0",
+  "description": "Use crc-rattle, proved cyclic redundancy checks for Rattle: any algorithm of up to 128 bits, the 113 of the catalog, with or without tables.",
+  "author": {
+    "name": "jiayaoqijia",
+    "url": "https://github.com/jiayaoqijia"
+  },
+  "license": "GPL-3.0-only",
+  "homepage": "https://github.com/jiayaoqijia/crc-rattle",
+  "repository": "https://github.com/jiayaoqijia/crc-rattle"
+}

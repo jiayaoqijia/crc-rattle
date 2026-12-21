@@ -1,0 +1,24 @@
+-- Copyright 2026 The crc-rattle Authors
+-- SPDX-License-Identifier: GPL-3.0-only
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.crc.specs use continued, numbers, shown
+from Rattle.crc.specs.Lemmas use begun-continued
+from Rattle.example.crate.needs use of_frame-returns-goal
+from std.Path use ap, ◌∙◌
+
+pub ruleset default_tactic = (auto)
+
+pub of_frame-returns {𝓁} : of_frame-returns-goal {𝓁}
+of_frame-returns known =
+    let alg = numbers (λ word. word) known.args.crc.now.algorithm.now in
+    known.finalize.ensures.value
+    ∙ ap (λ it. shown it.algorithm it.register)
+        (known.update-2.ensures.value
+          ∙ ap (λ it. continued it known.args.body.now)
+              (known.update.ensures.value
+                ∙ ap (λ it. continued it known.args.header.now) known.digest-digest.ensures.value))
+    ∙ begun-continued alg alg.init known.args.header.now known.args.body.now
